@@ -2,6 +2,11 @@
 
 A real-time, mobile-first cricket match centre with AI commentary, over predictions, moderated fan chat, and grounded match Q&A.
 
+## Live Deployment
+
+- **Frontend (Vercel):** https://krikbuzz-live-tawny-alpha.vercel.app
+- **Backend API & WebSocket (Render):** https://krikbuzz-jv85.onrender.com
+
 ## Quick Start
 
 ```powershell
