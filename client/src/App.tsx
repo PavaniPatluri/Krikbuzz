@@ -168,7 +168,13 @@ export default function App() {
       if (cancelled) return;
       setWsStatus(attempt === 0 ? 'connecting' : 'reconnecting');
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${proto}//${window.location.host}/ws?matchId=${MATCH_ID}&since=${lastSeqRef.current}`;
+      const envWs = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_WS_URL?.replace(/\/$/, '');
+      const wsBase =
+        envWs ||
+        (window.location.hostname.endsWith('vercel.app')
+          ? 'wss://krikbuzz-jv85.onrender.com'
+          : `${proto}//${window.location.host}`);
+      const wsUrl = `${wsBase}/ws?matchId=${MATCH_ID}&since=${lastSeqRef.current}`;
       ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
