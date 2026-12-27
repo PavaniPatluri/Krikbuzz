@@ -1,0 +1,36 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  app-1:
+    build: .
+    environment:
+      PORT: 3001
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: krikbuzz-live-secret
+      DB_PATH: /app/data/krikbuzz.db
+    ports:
+      - "3001:3001"
+    volumes:
+      - krikbuzz_data:/app/data
+    depends_on:
+      - redis
+
+  app-2:
+    build: .
+    environment:
+      PORT: 3002
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: krikbuzz-live-secret
+      DB_PATH: /app/data/krikbuzz.db
+    ports:
+      - "3002:3002"
+    volumes:
+      - krikbuzz_data:/app/data
+    depends_on:
+      - redis
+
+volumes:
+  krikbuzz_data:
