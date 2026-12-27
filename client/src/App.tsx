@@ -686,7 +686,7 @@ export default function App() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile sections"
-        className="fixed bottom-0 inset-x-0 z-30 grid grid-cols-4 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 inset-x-0 z-30 grid grid-cols-4 border-t border-slate-800 bg-slate-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         {(
           [
