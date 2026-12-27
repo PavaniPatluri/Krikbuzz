@@ -19,6 +19,7 @@ import { AuthModal } from './components/AuthModal';
 import { PredictionsPanel } from './components/PredictionsPanel';
 import { ChatPanel } from './components/ChatPanel';
 import { AskMatchPanel } from './components/AskMatchPanel';
+import { LandingPage } from './components/LandingPage';
 import type {
   BallEvent,
   ChatMessage,
@@ -77,6 +78,7 @@ function BallBadge({ ball }: { ball: BallEvent }) {
 }
 
 export default function App() {
+  const [showLanding, setShowLanding] = useState<boolean>(() => window.location.hash !== '#live');
   const [tab, setTab] = useState<Tab>('feed');
   const [user, setUser] = useState<User | null>(() => {
     const raw = localStorage.getItem('kb_user');
@@ -310,13 +312,48 @@ export default function App() {
   const orderedBallsDesc = [...balls].reverse();
   const recentBalls = balls.slice(-8);
 
+  function enterLiveCentre() {
+    window.location.hash = 'live';
+    setShowLanding(false);
+  }
+
+  function backToLanding() {
+    window.location.hash = '';
+    setShowLanding(true);
+  }
+
+  if (showLanding) {
+    return (
+      <>
+        <LandingPage
+          match={match}
+          onEnterMatch={enterLiveCentre}
+          onOpenAuth={() => setAuthOpen(true)}
+        />
+        <AuthModal
+          isOpen={authOpen}
+          onClose={() => setAuthOpen(false)}
+          onSuccess={(newToken, newUser) => {
+            handleAuthSuccess(newToken, newUser);
+            enterLiveCentre();
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 pb-20 md:pb-8">
       {/* Top Navbar & Scoreboard */}
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={backToLanding}
+              className="flex items-center gap-2 text-left hover:opacity-90 focus:outline-none"
+              title="Back to Overview"
+            >
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-sm font-black text-white">
                 K
               </span>
@@ -326,7 +363,7 @@ export default function App() {
                 </h1>
                 <p className="text-[11px] text-slate-400">{match?.venue || 'Loading venue...'}</p>
               </div>
-            </div>
+            </button>
 
             <div className="flex items-center gap-2">
               {isOffline && (
