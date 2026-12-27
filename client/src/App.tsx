@@ -4,6 +4,7 @@ import {
   Bell,
   BellOff,
   Bot,
+  Download,
   LogIn,
   LogOut,
   MessageSquare,
@@ -78,7 +79,8 @@ function BallBadge({ ball }: { ball: BallEvent }) {
 }
 
 export default function App() {
-  const [showLanding, setShowLanding] = useState<boolean>(() => window.location.hash !== '#live');
+  const [showLanding, setShowLanding] = useState<boolean>(() => window.location.hash === '#about');
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
   const [tab, setTab] = useState<Tab>('feed');
   const [user, setUser] = useState<User | null>(() => {
     const raw = localStorage.getItem('kb_user');
@@ -104,15 +106,21 @@ export default function App() {
   const notifyRef = useRef<boolean>(false);
   notifyRef.current = notifyWickets;
 
-  // Online / Offline listeners for PWA scorecard
+  // Online / Offline listeners + PWA install prompt
   useEffect(() => {
     const onOnline = () => setIsOffline(false);
     const onOffline = () => setIsOffline(true);
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void> });
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
     };
   }, []);
 
@@ -171,9 +179,13 @@ export default function App() {
       setWsStatus(attempt === 0 ? 'connecting' : 'reconnecting');
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const envWs = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_WS_URL?.replace(/\/$/, '');
+      const isNative =
+        window.location.protocol === 'capacitor:' ||
+        window.location.protocol === 'file:' ||
+        Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
       const wsBase =
         envWs ||
-        (window.location.hostname.endsWith('vercel.app')
+        (window.location.hostname.endsWith('vercel.app') || isNative
           ? 'wss://krikbuzz-jv85.onrender.com'
           : `${proto}//${window.location.host}`);
       const wsUrl = `${wsBase}/ws?matchId=${MATCH_ID}&since=${lastSeqRef.current}`;
@@ -384,6 +396,21 @@ export default function App() {
                 <Radio className={`h-3 w-3 ${wsStatus === 'connected' ? 'animate-pulse' : ''}`} />
                 {wsStatus === 'connected' ? `LIVE #${lastSeqRef.current}` : 'Syncing...'}
               </span>
+
+              {installPrompt && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    installPrompt.prompt().catch(() => {});
+                    setInstallPrompt(null);
+                  }}
+                  aria-label="Install Krikbuzz Live App"
+                  className="flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Install</span>
+                </button>
+              )}
 
               <button
                 type="button"

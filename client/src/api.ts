@@ -16,8 +16,20 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE =
-  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_URL?.replace(/\/$/, '') || '';
+function getApiBase(): string {
+  const envUrl = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_URL?.replace(/\/$/, '');
+  if (envUrl) return envUrl;
+  if (typeof window !== 'undefined') {
+    const isNative =
+      window.location.protocol === 'capacitor:' ||
+      window.location.protocol === 'file:' ||
+      Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+    if (isNative) return 'https://krikbuzz-jv85.onrender.com';
+  }
+  return '';
+}
+
+const API_BASE = getApiBase();
 
 async function request<T>(path: string, options: RequestInit = {}, token?: string | null): Promise<T> {
   const headers: Record<string, string> = {
